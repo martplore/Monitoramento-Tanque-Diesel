@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoramento - Tanque de Diesel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .painel {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 340px;
+    }
+    .topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    h2 {
+      margin: 0;
+      color: #0b4f7c;
+      font-size: 18px;
+      text-align: left;
+    }
+    .badge-conexao {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      color: #fff;
+      background-color: #777;
+    }
+    .campo {
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .campo label {
+      font-size: 12px;
+      color: #555;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .campo input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+      background-color: #0b4f7c;
+      cursor: pointer;
+    }
+    .btn:hover { background-color: #083c5e; }
+    .btn-sair {
+      margin-top: 12px;
+      background-color: #777;
+    }
+    .btn-sair:hover { background-color: #555; }
+    .erro-login {
+      color: #d32f2f;
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+    .config {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0;
+      text-align: left;
+    }
+    .config label {
+      font-size: 11px;
+      color: #555;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .config input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    .tanque {
+      width: 140px;
+      height: 200px;
+      margin: 26px auto;
+      position: relative;
+      border-left: 4px solid #333;
+      border-right: 4px solid #333;
+      background: #e9ecef;
+    }
+    .tanque::before {
+      content: "";
+      position: absolute;
+      top: -18px;
+      left: -4px;
+      width: 140px;
+      height: 36px;
+      border: 4px solid #333;
+      border-radius: 50%;
+      background: #dce1e5;
+      z-index: 3;
+    }
+    .tanque::after {
+      content: "";
+      position: absolute;
+      bottom: -18px;
+      left: -4px;
+      width: 140px;
+      height: 36px;
+      border: 4px solid #333;
+      border-radius: 50%;
+      background: #0288d1;
+      z-index: 0;
+    }
+    .liquido {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #4fc3f7, #0288d1);
+      transition: height 0.4s ease;
+      z-index: 1;
+    }
+    .superficie {
+      position: absolute;
+      top: -14px;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      border-radius: 50%;
+      background: #81d4fa;
+      border: 1px solid #0288d1;
+      box-sizing: border-box;
+      z-index: 2;
+    }
+    .status-box {
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: bold;
+      color: #ffffff;
+      margin: 12px 0;
+      background-color: #777;
+      transition: background-color 0.3s ease;
+    }
+    .dados {
+      text-align: left;
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    .oculto { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <div class="painel" id="telaLogin">
+    <h2 style="text-align:center; margin-bottom:16px;">Tanque de Diesel</h2>
+    <div class="campo">
+      <label for="emailLogin">E-mail</label>
+      <input type="email" id="emailLogin" placeholder="seu@email.com">
+    </div>
+    <div class="campo">
+      <label for="senhaLogin">Senha</label>
+      <input type="password" id="senhaLogin" placeholder="••••••••">
+    </div>
+    <button class="btn" id="btnEntrar">Entrar</button>
+    <div class="erro-login" id="erroLogin"></div>
+  </div>
+
+  <!-- DASHBOARD PRINCIPAL -->
+  <div class="painel oculto" id="telaDashboard">
+    <div class="topo">
+      <h2>Tanque de Diesel</h2>
+      <span class="badge-conexao" id="conexao">CONECTANDO</span>
+    </div>
+
+    <!-- Dimensões do tanque -->
+    <div class="config">
+      <div style="flex:1;">
+        <label for="diametro">Diâmetro (cm)</label>
+        <input type="number" id="diametro" value="200" min="1" step="any">
+      </div>
+      <div style="flex:1;">
+        <label for="alturaTotal">Altura h1 (cm)</label>
+        <input type="number" id="alturaTotal" value="300" min="1" step="any">
+      </div>
+      <div style="flex:1;">
+        <label for="offsetSensor">Offset (cm)</label>
+        <input type="number" id="offsetSensor" value="0" min="0" step="any">
+      </div>
+    </div>
+
+    <!-- Calibração de tensão do sensor -->
+    <div class="config">
+      <div style="flex:1;">
+        <label for="tensaoMin">Tensão Mín (V)</label>
+        <input type="number" id="tensaoMin" value="0.14" min="0" max="5" step="0.01">
+      </div>
+      <div style="flex:1;">
+        <label for="tensaoMax">Tensão Máx (V)</label>
+        <input type="number" id="tensaoMax" value="1.00" min="0" max="5" step="0.01">
+      </div>
+    </div>
+
+    <div class="tanque">
+      <div class="liquido" id="liquido">
+        <div class="superficie"></div>
+      </div>
+    </div>
+
+    <div class="status-box" id="statusBox">LENDO NUVEM...</div>
+
+    <div class="dados">
+      <div><strong>Capacidade Total:</strong> <span id="capTotal">0.0</span> L</div>
+      <div><strong>Nível Real:</strong> <span id="porcentagemReal">0.0</span>%</div>
+      <div><strong>Nível Sensor:</strong> <span id="porcentagemSensor">0.0</span>%</div>
+      <div><strong>Volume Atual:</strong> <span id="litros">0.0</span> L</div>
+      <div><strong>Altura do Líquido (H):</strong> <span id="altura">0.0</span> cm</div>
+      <div><strong>Tensão (Sensor):</strong> <span id="tensao">0.00</span> V</div>
+      <div><strong>Temperatura:</strong> <span id="temperatura">--</span> °C</div>
+    </div>
+
+    <button class="btn btn-sair" id="btnSair">Sair</button>
+  </div>
+
+  <!-- Firebase SDK (compat v9) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+  <script>
+    // 🔥 Configuração do seu projeto Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyCd5ngxDm0ZNMwW-k74xD1u-NqUmyod-Nk",
+      authDomain: "tanque-diesel-iot.firebaseapp.com",
+      databaseURL: "https://tanque-diesel-iot-default-rtdb.firebaseio.com",
+      projectId: "tanque-diesel-iot"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const TIMEOUT_OFFLINE_MS = 60000; // 60 segundos sem dados = OFFLINE
+    let ultimaTensao = 0;
+    let timerOffline = null;
+
+    function marcarOffline() {
+      const conexao = document.getElementById('conexao');
+      conexao.innerText = 'OFFLINE';
+      conexao.style.backgroundColor = '#d32f2f';
+    }
+
+    function reiniciarTimerOffline() {
+      if (timerOffline) clearTimeout(timerOffline);
+      timerOffline = setTimeout(() => {
+        marcarOffline();
+      }, TIMEOUT_OFFLINE_MS);
+    }
+
+    function recalcularECarregarTela(tensaoAtual) {
+      const D = parseFloat(document.getElementById('diametro').value) || 0;
+      const h1 = parseFloat(document.getElementById('alturaTotal').value) || 0;
+      let offset = parseFloat(document.getElementById('offsetSensor').value) || 0;
+      const tensaoMin = parseFloat(document.getElementById('tensaoMin').value) || 0;
+      const tensaoMax = parseFloat(document.getElementById('tensaoMax').value) || 3.3;
+
+      // Evita offset negativo ou maior que a altura total do tanque
+      if (offset < 0) offset = 0;
+      if (offset > h1) offset = h1;
+
+      // Calcula a porcentagem do sensor a partir da tensão real lida pela ESP32
+      const faixaTensao = Math.max(0.01, tensaoMax - tensaoMin);
+      const porcentagemSensor = Math.min(100, Math.max(0, ((tensaoAtual - tensaoMin) / faixaTensao) * 100));
+
+      const raio = D / 2;
+      const volumeTotalL = (Math.PI * raio * raio * h1) / 1000;
+
+      // Altura útil que o sensor consegue medir acima dele
+      const alturaUtil = Math.max(0, h1 - offset);
+      // Altura real do diesel desde o fundo do tanque
+      const alturaReal = offset + (porcentagemSensor / 100) * alturaUtil;
+
+      // Porcentagem real considerando o tanque inteiro (desde o fundo)
+      const porcentagemReal = h1 > 0 ? Math.min(100, (alturaReal / h1) * 100) : 0;
+      const litrosAtual = (porcentagemReal / 100) * volumeTotalL;
+
+      document.getElementById('capTotal').innerText = volumeTotalL.toFixed(1);
+      document.getElementById('porcentagemReal').innerText = porcentagemReal.toFixed(1);
+      document.getElementById('porcentagemSensor').innerText = porcentagemSensor.toFixed(1);
+      document.getElementById('litros').innerText = litrosAtual.toFixed(1);
+      document.getElementById('altura').innerText = alturaReal.toFixed(1);
+      document.getElementById('tensao').innerText = tensaoAtual.toFixed(2);
+      document.getElementById('liquido').style.height = porcentagemReal + '%';
+
+      const statusBox = document.getElementById('statusBox');
+      if (porcentagemReal < 20) {
+        statusBox.innerText = 'STATUS: NÍVEL CRÍTICO';
+        statusBox.style.backgroundColor = '#d32f2f';
+      } else if (porcentagemReal <= 50) {
+        statusBox.innerText = 'STATUS: ATENÇÃO';
+        statusBox.style.backgroundColor = '#f57c00';
+      } else {
+        statusBox.innerText = 'STATUS: NORMAL';
+        statusBox.style.backgroundColor = '#388e3c';
+      }
+    }
+
+    // Login
+    document.getElementById('btnEntrar').addEventListener('click', () => {
+      const email = document.getElementById('emailLogin').value.trim();
+      const senha = document.getElementById('senhaLogin').value;
+      const erroEl = document.getElementById('erroLogin');
+      erroEl.innerText = '';
+
+      auth.signInWithEmailAndPassword(email, senha)
+        .catch(() => {
+          erroEl.innerText = 'E-mail ou senha inválidos.';
+        });
+    });
+
+    // Logout
+    document.getElementById('btnSair').addEventListener('click', () => {
+      if (timerOffline) clearTimeout(timerOffline);
+      auth.signOut();
+    });
+
+    // Monitora se o usuário está logado ou não
+    auth.onAuthStateChanged(user => {
+      const telaLogin = document.getElementById('telaLogin');
+      const telaDash = document.getElementById('telaDashboard');
+
+      if (user) {
+        telaLogin.classList.add('oculto');
+        telaDash.classList.remove('oculto');
+        iniciarLeiturasEmTempoReal();
+      } else {
+        if (timerOffline) clearTimeout(timerOffline);
+        telaDash.classList.add('oculto');
+        telaLogin.classList.remove('oculto');
+      }
+    });
+
+    // Salva dimensões, offset e calibração de tensão na nuvem
+    function salvarConfig() {
+      const D = parseFloat(document.getElementById('diametro').value) || 0;
+      const h1 = parseFloat(document.getElementById('alturaTotal').value) || 0;
+      const offset = parseFloat(document.getElementById('offsetSensor').value) || 0;
+      const tensaoMin = parseFloat(document.getElementById('tensaoMin').value) || 0;
+      const tensaoMax = parseFloat(document.getElementById('tensaoMax').value) || 3.3;
+
+      db.ref('tanque/config').set({
+        diametro: D,
+        alturaTotal: h1,
+        offsetSensor: offset,
+        tensaoMin: tensaoMin,
+        tensaoMax: tensaoMax
+      });
+    }
+
+    ['diametro', 'alturaTotal', 'offsetSensor', 'tensaoMin', 'tensaoMax'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        recalcularECarregarTela(ultimaTensao);
+        if (auth.currentUser) salvarConfig();
+      });
+    });
+
+    // Escuta em tempo real os nós do Firebase
+    function iniciarLeiturasEmTempoReal() {
+      // Dimensões do tanque, offset e faixa de tensão
+      db.ref('tanque/config').on('value', snapshot => {
+        const cfg = snapshot.val();
+        if (cfg) {
+          if (cfg.diametro !== undefined) document.getElementById('diametro').value = cfg.diametro;
+          if (cfg.alturaTotal !== undefined) document.getElementById('alturaTotal').value = cfg.alturaTotal;
+          if (cfg.offsetSensor !== undefined) document.getElementById('offsetSensor').value = cfg.offsetSensor;
+          if (cfg.tensaoMin !== undefined) document.getElementById('tensaoMin').value = cfg.tensaoMin;
+          if (cfg.tensaoMax !== undefined) document.getElementById('tensaoMax').value = cfg.tensaoMax;
+          recalcularECarregarTela(ultimaTensao);
+        }
+      });
+
+      // Inicia o cronômetro caso já não chegue nenhuma atualização nova
+      reiniciarTimerOffline();
+
+      // Leituras da ESP32
+      db.ref('tanque/leituras').on('value', snapshot => {
+        const data = snapshot.val();
+        const conexao = document.getElementById('conexao');
+
+        if (!data) {
+          conexao.innerText = 'SEM DADOS';
+          conexao.style.backgroundColor = '#f57c00';
+          return;
+        }
+
+        // Chegou dado novo: marca ONLINE e reinicia o cronômetro de 60s
+        conexao.innerText = 'ONLINE';
+        conexao.style.backgroundColor = '#388e3c';
+        reiniciarTimerOffline();
+
+        ultimaTensao = data.tensao || 0;
+        recalcularECarregarTela(ultimaTensao);
+
+        document.getElementById('temperatura').innerText = (data.temperatura || 0).toFixed(1);
+      }, () => {
+        marcarOffline();
+      });
+    }
+  </script>
+</body>
+</html>
