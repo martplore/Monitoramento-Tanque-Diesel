@@ -3,142 +3,262 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monitoramento - Tanque de Diesel</title>
+  <title>Monitoramento Industrial — TQ 01 Diesel S10</title>
   <style>
+    :root {
+      --bg: #eef1f4;
+      --surface: #ffffff;
+      --header-bg: #12263a;
+      --accent: #0f4c81;
+      --accent-hover: #0a365c;
+      --text: #1c2833;
+      --text-muted: #5d6d7e;
+      --border: #d5dce3;
+      --row-alt: #f4f6f8;
+      --ok: #2e7d32;
+      --warn: #d97706;
+      --crit: #c62828;
+      --offline: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f0f2f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .oculto { display: none !important; }
+
+    /* TELA DE LOGIN */
+    .login-wrap {
+      min-height: calc(100vh - 32px);
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 16px;
-      box-sizing: border-box;
     }
-    .painel {
-      background: #ffffff;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      text-align: center;
-      width: 340px;
-    }
-    .topo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    h2 {
-      margin: 0;
-      color: #0b4f7c;
-      font-size: 18px;
-      text-align: left;
-    }
-    .badge-conexao {
-      padding: 4px 10px;
+    .login-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 28px;
       border-radius: 12px;
-      font-size: 11px;
-      font-weight: bold;
-      color: #fff;
-      background-color: #777;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 20px rgba(18, 38, 58, 0.08);
     }
-    .campo {
-      text-align: left;
-      margin-bottom: 12px;
+    .login-card h1 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: var(--header-bg);
+      text-align: center;
     }
+    .login-sub {
+      margin: 0 0 24px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .campo { margin-bottom: 14px; }
     .campo label {
-      font-size: 12px;
-      color: #555;
-      font-weight: bold;
       display: block;
-      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
     .campo input {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
       font-size: 14px;
+      color: var(--text);
+      background: #fafbfc;
+    }
+    .campo input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
     }
     .btn {
       width: 100%;
-      padding: 10px;
+      padding: 11px 14px;
       border: none;
       border-radius: 8px;
       font-size: 14px;
-      font-weight: bold;
+      font-weight: 600;
       color: #fff;
-      background-color: #0b4f7c;
+      background-color: var(--accent);
       cursor: pointer;
+      transition: background-color 0.2s ease;
     }
-    .btn:hover { background-color: #083c5e; }
-    .btn-sair {
-      margin-top: 12px;
-      background-color: #777;
-    }
-    .btn-sair:hover { background-color: #555; }
+    .btn:hover { background-color: var(--accent-hover); }
     .erro-login {
-      color: #d32f2f;
+      color: var(--crit);
       font-size: 12px;
-      margin-top: 8px;
+      margin-top: 10px;
+      text-align: center;
       min-height: 16px;
     }
-    .config {
+
+    /* CONTAINER PRINCIPAL DO DASHBOARD */
+    .app-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* CABEÇALHO INDUSTRIAL */
+    .topbar {
+      background: var(--header-bg);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 10px;
       display: flex;
-      gap: 8px;
-      margin: 8px 0;
-      text-align: left;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .config label {
+    .topbar-titulo h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+    .topbar-meta {
+      font-size: 12px;
+      color: #b0c4d8;
+      margin-top: 3px;
+    }
+    .topbar-acoes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-conexao {
+      padding: 5px 12px;
+      border-radius: 20px;
       font-size: 11px;
-      color: #555;
-      font-weight: bold;
-      display: block;
-      margin-bottom: 4px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #fff;
+      background-color: var(--offline);
+      text-transform: uppercase;
     }
-    .config input {
-      width: 100%;
-      padding: 8px;
-      border: 1px solid #ccc;
+    .btn-sair {
+      width: auto;
+      padding: 6px 14px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-sair:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* CARD PRINCIPAL (TANQUE VERTICAL + TABELA VEEDER-ROOT) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(18, 38, 58, 0.04);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--header-bg);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .status-pill {
+      padding: 4px 10px;
       border-radius: 6px;
-      box-sizing: border-box;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--offline);
+      text-transform: uppercase;
+    }
+
+    .grid-principal {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    /* TANQUE VERTICAL INDUSTRIAL */
+    .tanque-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .litros-destaque {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--header-bg);
+      line-height: 1.1;
+    }
+    .litros-destaque .unidade-topo {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+    .pct-secundario {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 4px 0 10px 0;
     }
-    .tanque {
-      width: 140px;
-      height: 200px;
-      margin: 26px auto;
+    .tanque-vertical {
+      width: 130px;
+      height: 210px;
       position: relative;
-      border-left: 4px solid #333;
-      border-right: 4px solid #333;
-      background: #e9ecef;
+      border: 3px solid #334155;
+      border-radius: 18px / 10px;
+      background: #e5e9ee;
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.08);
     }
-    .tanque::before {
-      content: "";
+    .tanque-regua {
       position: absolute;
-      top: -18px;
-      left: -4px;
-      width: 140px;
-      height: 36px;
-      border: 4px solid #333;
-      border-radius: 50%;
-      background: #dce1e5;
+      inset: 0;
       z-index: 3;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to top,
+        transparent,
+        transparent 19%,
+        rgba(30, 41, 59, 0.18) 19%,
+        rgba(30, 41, 59, 0.18) 20%
+      );
     }
-    .tanque::after {
-      content: "";
+    .tanque-eixo {
       position: absolute;
-      bottom: -18px;
-      left: -4px;
-      width: 140px;
-      height: 36px;
-      border: 4px solid #333;
-      border-radius: 50%;
-      background: #0288d1;
-      z-index: 0;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      border-left: 2px dashed rgba(30, 41, 59, 0.35);
+      z-index: 3;
+      pointer-events: none;
     }
     .liquido {
       position: absolute;
@@ -146,113 +266,288 @@
       left: 0;
       width: 100%;
       height: 0%;
-      background: linear-gradient(180deg, #4fc3f7, #0288d1);
-      transition: height 0.4s ease;
+      background: var(--ok);
+      transition: height 0.5s ease, background-color 0.4s ease;
       z-index: 1;
     }
-    .superficie {
+    .liquido::before {
+      content: "";
       position: absolute;
-      top: -14px;
+      top: 0;
       left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+    .tanque-base {
+      width: 152px;
+      height: 8px;
+      background: #475569;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    /* TABELA ZEBRADA ESTILO VEEDER-ROOT */
+    .tabela-vr {
       width: 100%;
-      height: 28px;
-      border-radius: 50%;
-      background: #81d4fa;
-      border: 1px solid #0288d1;
-      box-sizing: border-box;
-      z-index: 2;
-    }
-    .status-box {
-      padding: 10px;
-      border-radius: 8px;
-      font-weight: bold;
-      color: #ffffff;
-      margin: 12px 0;
-      background-color: #777;
-      transition: background-color 0.3s ease;
-    }
-    .dados {
-      text-align: left;
-      background: #f8f9fa;
-      padding: 12px;
-      border-radius: 8px;
+      border-collapse: collapse;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 14px;
-      line-height: 1.9;
     }
-    .oculto { display: none; }
+    .tabela-vr tr:nth-child(even) {
+      background-color: var(--row-alt);
+    }
+    .tabela-vr td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6ebf0;
+    }
+    .tabela-vr tr:last-child td {
+      border-bottom: none;
+    }
+    .tabela-vr .rotulo {
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tabela-vr .valor {
+      text-align: right;
+      font-weight: 700;
+      color: var(--header-bg);
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .tabela-vr .unidade {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    /* ABAS */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      background: #e9edf1;
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.ativa {
+      background: var(--header-bg);
+      color: #fff;
+      border-color: var(--header-bg);
+    }
+
+    /* CONTEÚDO DAS ABAS */
+    .lista-leituras {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .leitura-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-bottom: 1px solid #e6ebf0;
+      gap: 10px;
+    }
+    .leitura-item:nth-child(even) { background: var(--row-alt); }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+    }
+    .config-aviso {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .grafico-placeholder {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--row-alt);
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+
+    /* RESPONSIVO (CELULAR) */
+    @media (max-width: 680px) {
+      .grid-principal {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .topbar {
+        padding: 12px 14px;
+      }
+    }
   </style>
 </head>
 <body>
 
   <!-- TELA DE LOGIN -->
-  <div class="painel" id="telaLogin">
-    <h2 style="text-align:center; margin-bottom:16px;">Tanque de Diesel</h2>
-    <div class="campo">
-      <label for="emailLogin">E-mail</label>
-      <input type="email" id="emailLogin" placeholder="seu@email.com">
+  <div class="login-wrap" id="telaLogin">
+    <div class="login-card">
+      <h1>Monitoramento de Tanques</h1>
+      <p class="login-sub">Acesso restrito — Telemetria Diesel S10</p>
+      <div class="campo">
+        <label for="emailLogin">E-mail</label>
+        <input type="email" id="emailLogin" placeholder="seu@email.com">
+      </div>
+      <div class="campo">
+        <label for="senhaLogin">Senha</label>
+        <input type="password" id="senhaLogin" placeholder="••••••••">
+      </div>
+      <button class="btn" id="btnEntrar">Entrar</button>
+      <div class="erro-login" id="erroLogin"></div>
     </div>
-    <div class="campo">
-      <label for="senhaLogin">Senha</label>
-      <input type="password" id="senhaLogin" placeholder="••••••••">
-    </div>
-    <button class="btn" id="btnEntrar">Entrar</button>
-    <div class="erro-login" id="erroLogin"></div>
   </div>
 
   <!-- DASHBOARD PRINCIPAL -->
-  <div class="painel oculto" id="telaDashboard">
-    <div class="topo">
-      <h2>Tanque de Diesel</h2>
-      <span class="badge-conexao" id="conexao">CONECTANDO</span>
+  <div class="app-container oculto" id="telaDashboard">
+
+    <!-- CABEÇALHO -->
+    <header class="topbar">
+      <div class="topbar-titulo">
+        <h1>TQ 01 — DIESEL S10</h1>
+        <div class="topbar-meta">Última comunicação: <span id="ultimaComunicacao">Aguardando leitura...</span></div>
+      </div>
+      <div class="topbar-acoes">
+        <span class="badge-conexao" id="conexao">CONECTANDO</span>
+        <button class="btn btn-sair" id="btnSair">Sair</button>
+      </div>
+    </header>
+
+    <!-- CARD PRINCIPAL: TANQUE VERTICAL + TABELA INDUSTRIAL -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Status em Tempo Real</h2>
+        <span class="status-pill" id="statusBox">LENDO NUVEM</span>
+      </div>
+
+      <div class="grid-principal">
+        <div class="tanque-col">
+          <div class="litros-destaque"><span id="litrosTopo">0,0</span><span class="unidade-topo">L</span></div>
+          <div class="pct-secundario"><span id="porcentagemReal">0,0</span>%</div>
+          <div class="tanque-vertical">
+            <div class="tanque-regua"></div>
+            <div class="tanque-eixo"></div>
+            <div class="liquido" id="liquido"></div>
+          </div>
+          <div class="tanque-base"></div>
+        </div>
+
+        <div>
+          <table class="tabela-vr">
+            <tbody>
+              <tr>
+                <td class="rotulo">Volume Atual</td>
+                <td class="valor"><span id="litros">0,0</span><span class="unidade">L</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">Capacidade Total</td>
+                <td class="valor"><span id="capTotal">0,0</span><span class="unidade">L</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">A Completar (Ullage)</td>
+                <td class="valor"><span id="ullage">0,0</span><span class="unidade">L</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">Altura do Líquido</td>
+                <td class="valor"><span id="altura">0,0</span><span class="unidade">cm</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">Temperatura</td>
+                <td class="valor"><span id="temperatura">--</span><span class="unidade">°C</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">Nível de Água</td>
+                <td class="valor"><span id="agua">0,0</span><span class="unidade">cm</span></td>
+              </tr>
+              <tr>
+                <td class="rotulo">Tensão do Sensor</td>
+                <td class="valor"><span id="tensao">0,00</span><span class="unidade">V</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABAS DE CONTROLE -->
+    <div class="tabs-bar">
+      <button class="tab-btn ativa" data-tab="abaHistorico">Últimas Leituras</button>
+      <button class="tab-btn" data-tab="abaGraficos">Gráficos</button>
+      <button class="tab-btn" data-tab="abaCalibracao">Calibração</button>
     </div>
 
-    <!-- Dimensões do tanque -->
-    <div class="config">
-      <div style="flex:1;">
-        <label for="diametro">Diâmetro (cm)</label>
-        <input type="number" id="diametro" value="200" min="1" step="any">
+    <!-- ABA: ÚLTIMAS LEITURAS -->
+    <section class="card" id="abaHistorico">
+      <div class="card-header">
+        <h2>Últimas Leituras Recebidas</h2>
       </div>
-      <div style="flex:1;">
-        <label for="alturaTotal">Altura h1 (cm)</label>
-        <input type="number" id="alturaTotal" value="300" min="1" step="any">
+      <div class="lista-leituras" id="listaLeituras">
+        <div class="leitura-item">Aguardando primeira comunicação do módulo ESP32...</div>
       </div>
-      <div style="flex:1;">
-        <label for="offsetSensor">Offset (cm)</label>
-        <input type="number" id="offsetSensor" value="0" min="0" step="any">
-      </div>
-    </div>
+    </section>
 
-    <!-- Calibração de tensão do sensor -->
-    <div class="config">
-      <div style="flex:1;">
-        <label for="tensaoMin">Tensão Mín (V)</label>
-        <input type="number" id="tensaoMin" value="0.14" min="0" max="5" step="0.01">
+    <!-- ABA: GRÁFICOS -->
+    <section class="card oculto" id="abaGraficos">
+      <div class="card-header">
+        <h2>Histórico de Volume e Temperatura</h2>
       </div>
-      <div style="flex:1;">
-        <label for="tensaoMax">Tensão Máx (V)</label>
-        <input type="number" id="tensaoMax" value="1.00" min="0" max="5" step="0.01">
+      <div class="grafico-placeholder">
+        Área preparada para os gráficos de <strong>24 horas</strong>, <strong>7 dias</strong> e <strong>30 dias</strong>.<br>
+        Assim que começarmos a gravar o histórico em <code>/tanque/historico</code> na ESP32, o gráfico será plotado aqui.
       </div>
-    </div>
+    </section>
 
-    <div class="tanque">
-      <div class="liquido" id="liquido">
-        <div class="superficie"></div>
+    <!-- ABA: CALIBRAÇÃO -->
+    <section class="card oculto" id="abaCalibracao">
+      <div class="card-header">
+        <h2>Parâmetros do Tanque e Sensor</h2>
       </div>
-    </div>
+      <div class="config-grid">
+        <div class="campo">
+          <label for="diametro">Diâmetro (cm)</label>
+          <input type="number" id="diametro" value="200" min="1" step="any">
+        </div>
+        <div class="campo">
+          <label for="alturaTotal">Altura Total h1 (cm)</label>
+          <input type="number" id="alturaTotal" value="300" min="1" step="any">
+        </div>
+        <div class="campo">
+          <label for="offsetSensor">Offset do Sensor (cm)</label>
+          <input type="number" id="offsetSensor" value="0" min="0" step="any">
+        </div>
+        <div class="campo">
+          <label for="tensaoMin">Tensão Mínima (V)</label>
+          <input type="number" id="tensaoMin" value="0.14" min="0" max="5" step="0.01">
+        </div>
+        <div class="campo">
+          <label for="tensaoMax">Tensão Máxima (V)</label>
+          <input type="number" id="tensaoMax" value="1.00" min="0" max="5" step="0.01">
+        </div>
+      </div>
+      <div class="config-aviso">
+        As alterações são salvas automaticamente na nuvem (<code>/tanque/config</code>) e sincronizadas com o display OLED da ESP32 no próximo ciclo de 20 segundos.
+      </div>
+    </section>
 
-    <div class="status-box" id="statusBox">LENDO NUVEM...</div>
-
-    <div class="dados">
-      <div><strong>Capacidade Total:</strong> <span id="capTotal">0.0</span> L</div>
-      <div><strong>Nível Real:</strong> <span id="porcentagemReal">0.0</span>%</div>
-      <div><strong>Nível Sensor:</strong> <span id="porcentagemSensor">0.0</span>%</div>
-      <div><strong>Volume Atual:</strong> <span id="litros">0.0</span> L</div>
-      <div><strong>Altura do Líquido (H):</strong> <span id="altura">0.0</span> cm</div>
-      <div><strong>Tensão (Sensor):</strong> <span id="tensao">0.00</span> V</div>
-      <div><strong>Temperatura:</strong> <span id="temperatura">--</span> °C</div>
-    </div>
-
-    <button class="btn btn-sair" id="btnSair">Sair</button>
   </div>
 
   <!-- Firebase SDK (compat v9) -->
@@ -261,7 +556,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
   <script>
-    // 🔥 Configuração do seu projeto Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyCd5ngxDm0ZNMwW-k74xD1u-NqUmyod-Nk",
       authDomain: "tanque-diesel-iot.firebaseapp.com",
@@ -273,21 +567,26 @@
     const auth = firebase.auth();
     const db = firebase.database();
 
-    const TIMEOUT_OFFLINE_MS = 60000; // 60 segundos sem dados = OFFLINE
+    const TIMEOUT_OFFLINE_MS = 60000;
+    const MAX_LEITURAS_SESSAO = 15;
     let ultimaTensao = 0;
+    let ultimaTemp = 0;
     let timerOffline = null;
+    const historicoSessao = [];
+
+    function fmt(valor, casas = 1) {
+      return Number(valor).toFixed(casas).replace('.', ',');
+    }
 
     function marcarOffline() {
       const conexao = document.getElementById('conexao');
       conexao.innerText = 'OFFLINE';
-      conexao.style.backgroundColor = '#d32f2f';
+      conexao.style.backgroundColor = 'var(--crit)';
     }
 
     function reiniciarTimerOffline() {
       if (timerOffline) clearTimeout(timerOffline);
-      timerOffline = setTimeout(() => {
-        marcarOffline();
-      }, TIMEOUT_OFFLINE_MS);
+      timerOffline = setTimeout(marcarOffline, TIMEOUT_OFFLINE_MS);
     }
 
     function recalcularECarregarTela(tensaoAtual) {
@@ -297,46 +596,88 @@
       const tensaoMin = parseFloat(document.getElementById('tensaoMin').value) || 0;
       const tensaoMax = parseFloat(document.getElementById('tensaoMax').value) || 3.3;
 
-      // Evita offset negativo ou maior que a altura total do tanque
       if (offset < 0) offset = 0;
       if (offset > h1) offset = h1;
 
-      // Calcula a porcentagem do sensor a partir da tensão real lida pela ESP32
       const faixaTensao = Math.max(0.01, tensaoMax - tensaoMin);
       const porcentagemSensor = Math.min(100, Math.max(0, ((tensaoAtual - tensaoMin) / faixaTensao) * 100));
 
       const raio = D / 2;
       const volumeTotalL = (Math.PI * raio * raio * h1) / 1000;
-
-      // Altura útil que o sensor consegue medir acima dele
       const alturaUtil = Math.max(0, h1 - offset);
-      // Altura real do diesel desde o fundo do tanque
       const alturaReal = offset + (porcentagemSensor / 100) * alturaUtil;
 
-      // Porcentagem real considerando o tanque inteiro (desde o fundo)
       const porcentagemReal = h1 > 0 ? Math.min(100, (alturaReal / h1) * 100) : 0;
       const litrosAtual = (porcentagemReal / 100) * volumeTotalL;
+      const ullageL = Math.max(0, volumeTotalL - litrosAtual);
 
-      document.getElementById('capTotal').innerText = volumeTotalL.toFixed(1);
-      document.getElementById('porcentagemReal').innerText = porcentagemReal.toFixed(1);
-      document.getElementById('porcentagemSensor').innerText = porcentagemSensor.toFixed(1);
-      document.getElementById('litros').innerText = litrosAtual.toFixed(1);
-      document.getElementById('altura').innerText = alturaReal.toFixed(1);
-      document.getElementById('tensao').innerText = tensaoAtual.toFixed(2);
-      document.getElementById('liquido').style.height = porcentagemReal + '%';
+      document.getElementById('capTotal').innerText = fmt(volumeTotalL, 1);
+      document.getElementById('porcentagemReal').innerText = fmt(porcentagemReal, 1);
+      document.getElementById('litros').innerText = fmt(litrosAtual, 1);
+      document.getElementById('litrosTopo').innerText = fmt(litrosAtual, 1);
+      document.getElementById('ullage').innerText = fmt(ullageL, 1);
+      document.getElementById('altura').innerText = fmt(alturaReal, 1);
+      document.getElementById('tensao').innerText = fmt(tensaoAtual, 2);
 
+      const liquido = document.getElementById('liquido');
       const statusBox = document.getElementById('statusBox');
+      liquido.style.height = porcentagemReal + '%';
+
       if (porcentagemReal < 20) {
-        statusBox.innerText = 'STATUS: NÍVEL CRÍTICO';
-        statusBox.style.backgroundColor = '#d32f2f';
+        liquido.style.backgroundColor = 'var(--crit)';
+        statusBox.innerText = 'NÍVEL CRÍTICO';
+        statusBox.style.backgroundColor = 'var(--crit)';
       } else if (porcentagemReal <= 50) {
-        statusBox.innerText = 'STATUS: ATENÇÃO';
-        statusBox.style.backgroundColor = '#f57c00';
+        liquido.style.backgroundColor = 'var(--warn)';
+        statusBox.innerText = 'ATENÇÃO';
+        statusBox.style.backgroundColor = 'var(--warn)';
       } else {
-        statusBox.innerText = 'STATUS: NORMAL';
-        statusBox.style.backgroundColor = '#388e3c';
+        liquido.style.backgroundColor = 'var(--ok)';
+        statusBox.innerText = 'NORMAL';
+        statusBox.style.backgroundColor = 'var(--ok)';
       }
+
+      return { porcentagemReal, litrosAtual, alturaReal };
     }
+
+    function registrarLeituraNaLista(calc) {
+      const agora = new Date();
+      const dataHora = agora.toLocaleString('pt-BR');
+      document.getElementById('ultimaComunicacao').innerText = dataHora;
+
+      historicoSessao.unshift({
+        dataHora,
+        pct: fmt(calc.porcentagemReal, 1),
+        litros: fmt(calc.litrosAtual, 1),
+        altura: fmt(calc.alturaReal, 1),
+        temp: fmt(ultimaTemp, 1)
+      });
+
+      if (historicoSessao.length > MAX_LEITURAS_SESSAO) {
+        historicoSessao.pop();
+      }
+
+      const container = document.getElementById('listaLeituras');
+      container.innerHTML = historicoSessao.map(item => `
+        <div class="leitura-item">
+          <span>${item.dataHora}</span>
+          <span>${item.litros} L (${item.pct}%) • ${item.altura} cm • ${item.temp} °C</span>
+        </div>
+      `).join('');
+    }
+
+    // Troca de abas
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativa'));
+        btn.classList.add('ativa');
+
+        const alvo = btn.dataset.tab;
+        ['abaHistorico', 'abaGraficos', 'abaCalibracao'].forEach(id => {
+          document.getElementById(id).classList.toggle('oculto', id !== alvo);
+        });
+      });
+    });
 
     // Login
     document.getElementById('btnEntrar').addEventListener('click', () => {
@@ -346,9 +687,7 @@
       erroEl.innerText = '';
 
       auth.signInWithEmailAndPassword(email, senha)
-        .catch(() => {
-          erroEl.innerText = 'E-mail ou senha inválidos.';
-        });
+        .catch(() => { erroEl.innerText = 'E-mail ou senha inválidos.'; });
     });
 
     // Logout
@@ -357,36 +696,23 @@
       auth.signOut();
     });
 
-    // Monitora se o usuário está logado ou não
     auth.onAuthStateChanged(user => {
-      const telaLogin = document.getElementById('telaLogin');
-      const telaDash = document.getElementById('telaDashboard');
-
+      document.getElementById('telaLogin').classList.toggle('oculto', !!user);
+      document.getElementById('telaDashboard').classList.toggle('oculto', !user);
       if (user) {
-        telaLogin.classList.add('oculto');
-        telaDash.classList.remove('oculto');
         iniciarLeiturasEmTempoReal();
-      } else {
-        if (timerOffline) clearTimeout(timerOffline);
-        telaDash.classList.add('oculto');
-        telaLogin.classList.remove('oculto');
+      } else if (timerOffline) {
+        clearTimeout(timerOffline);
       }
     });
 
-    // Salva dimensões, offset e calibração de tensão na nuvem
     function salvarConfig() {
-      const D = parseFloat(document.getElementById('diametro').value) || 0;
-      const h1 = parseFloat(document.getElementById('alturaTotal').value) || 0;
-      const offset = parseFloat(document.getElementById('offsetSensor').value) || 0;
-      const tensaoMin = parseFloat(document.getElementById('tensaoMin').value) || 0;
-      const tensaoMax = parseFloat(document.getElementById('tensaoMax').value) || 3.3;
-
       db.ref('tanque/config').set({
-        diametro: D,
-        alturaTotal: h1,
-        offsetSensor: offset,
-        tensaoMin: tensaoMin,
-        tensaoMax: tensaoMax
+        diametro: parseFloat(document.getElementById('diametro').value) || 0,
+        alturaTotal: parseFloat(document.getElementById('alturaTotal').value) || 0,
+        offsetSensor: parseFloat(document.getElementById('offsetSensor').value) || 0,
+        tensaoMin: parseFloat(document.getElementById('tensaoMin').value) || 0,
+        tensaoMax: parseFloat(document.getElementById('tensaoMax').value) || 3.3
       });
     }
 
@@ -397,9 +723,7 @@
       });
     });
 
-    // Escuta em tempo real os nós do Firebase
     function iniciarLeiturasEmTempoReal() {
-      // Dimensões do tanque, offset e faixa de tensão
       db.ref('tanque/config').on('value', snapshot => {
         const cfg = snapshot.val();
         if (cfg) {
@@ -412,32 +736,29 @@
         }
       });
 
-      // Inicia o cronômetro caso já não chegue nenhuma atualização nova
       reiniciarTimerOffline();
 
-      // Leituras da ESP32
       db.ref('tanque/leituras').on('value', snapshot => {
         const data = snapshot.val();
         const conexao = document.getElementById('conexao');
 
         if (!data) {
           conexao.innerText = 'SEM DADOS';
-          conexao.style.backgroundColor = '#f57c00';
+          conexao.style.backgroundColor = 'var(--warn)';
           return;
         }
 
-        // Chegou dado novo: marca ONLINE e reinicia o cronômetro de 60s
         conexao.innerText = 'ONLINE';
-        conexao.style.backgroundColor = '#388e3c';
+        conexao.style.backgroundColor = 'var(--ok)';
         reiniciarTimerOffline();
 
         ultimaTensao = data.tensao || 0;
-        recalcularECarregarTela(ultimaTensao);
+        ultimaTemp = data.temperatura || 0;
+        document.getElementById('temperatura').innerText = fmt(ultimaTemp, 1);
 
-        document.getElementById('temperatura').innerText = (data.temperatura || 0).toFixed(1);
-      }, () => {
-        marcarOffline();
-      });
+        const calc = recalcularECarregarTela(ultimaTensao);
+        registrarLeituraNaLista(calc);
+      }, marcarOffline);
     }
   </script>
 </body>
