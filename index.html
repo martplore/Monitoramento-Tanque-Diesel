@@ -99,6 +99,7 @@
       transition: background-color 0.2s ease;
     }
     .btn:hover { background-color: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .erro-login {
       color: var(--crit);
       font-size: 12px;
@@ -107,7 +108,7 @@
       min-height: 16px;
     }
 
-    /* CONTAINER PRINCIPAL DO DASHBOARD */
+    /* CONTAINER PRINCIPAL */
     .app-container {
       max-width: 920px;
       margin: 0 auto;
@@ -160,7 +161,7 @@
     }
     .btn-sair:hover { background: rgba(255, 255, 255, 0.24); }
 
-    /* CARD PRINCIPAL (TANQUE VERTICAL + TABELA VEEDER-ROOT) */
+    /* CARDS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -294,16 +295,12 @@
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 14px;
     }
-    .tabela-vr tr:nth-child(even) {
-      background-color: var(--row-alt);
-    }
+    .tabela-vr tr:nth-child(even) { background-color: var(--row-alt); }
     .tabela-vr td {
       padding: 10px 12px;
       border-bottom: 1px solid #e6ebf0;
     }
-    .tabela-vr tr:last-child td {
-      border-bottom: none;
-    }
+    .tabela-vr tr:last-child td { border-bottom: none; }
     .tabela-vr .rotulo {
       color: var(--text-muted);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -369,8 +366,22 @@
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 14px;
     }
+    .config-acoes {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-salvar { width: auto; padding: 10px 20px; }
+    .config-feedback {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .config-feedback.ok { color: var(--ok); }
+    .config-feedback.erro { color: var(--crit); }
     .config-aviso {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       color: var(--text-muted);
     }
@@ -385,15 +396,9 @@
       border: 1px dashed var(--border);
     }
 
-    /* RESPONSIVO (CELULAR) */
     @media (max-width: 680px) {
-      .grid-principal {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-      .topbar {
-        padding: 12px 14px;
-      }
+      .grid-principal { grid-template-columns: 1fr; gap: 20px; }
+      .topbar { padding: 12px 14px; }
     }
   </style>
 </head>
@@ -401,20 +406,20 @@
 
   <!-- TELA DE LOGIN -->
   <div class="login-wrap" id="telaLogin">
-    <div class="login-card">
+    <form class="login-card" id="formLogin">
       <h1>Monitoramento de Tanques</h1>
       <p class="login-sub">Acesso restrito — Telemetria Diesel S10</p>
       <div class="campo">
         <label for="emailLogin">E-mail</label>
-        <input type="email" id="emailLogin" placeholder="seu@email.com">
+        <input type="email" id="emailLogin" placeholder="seu@email.com" required autocomplete="username">
       </div>
       <div class="campo">
         <label for="senhaLogin">Senha</label>
-        <input type="password" id="senhaLogin" placeholder="••••••••">
+        <input type="password" id="senhaLogin" placeholder="••••••••" required autocomplete="current-password">
       </div>
-      <button class="btn" id="btnEntrar">Entrar</button>
+      <button type="submit" class="btn" id="btnEntrar">Entrar</button>
       <div class="erro-login" id="erroLogin"></div>
-    </div>
+    </form>
   </div>
 
   <!-- DASHBOARD PRINCIPAL -->
@@ -428,11 +433,11 @@
       </div>
       <div class="topbar-acoes">
         <span class="badge-conexao" id="conexao">CONECTANDO</span>
-        <button class="btn btn-sair" id="btnSair">Sair</button>
+        <button class="btn btn-sair" id="btnSair" type="button">Sair</button>
       </div>
     </header>
 
-    <!-- CARD PRINCIPAL: TANQUE VERTICAL + TABELA INDUSTRIAL -->
+    <!-- CARD PRINCIPAL -->
     <section class="card">
       <div class="card-header">
         <h2>Status em Tempo Real</h2>
@@ -471,16 +476,16 @@
                 <td class="valor"><span id="altura">0,0</span><span class="unidade">cm</span></td>
               </tr>
               <tr>
-                <td class="rotulo">Temperatura</td>
+                <td class="rotulo">Temperatura (simulada)</td>
                 <td class="valor"><span id="temperatura">--</span><span class="unidade">°C</span></td>
               </tr>
               <tr>
                 <td class="rotulo">Nível de Água</td>
-                <td class="valor"><span id="agua">0,0</span><span class="unidade">cm</span></td>
+                <td class="valor"><span id="agua">N/D</span><span class="unidade">(sem sensor)</span></td>
               </tr>
               <tr>
                 <td class="rotulo">Tensão do Sensor</td>
-                <td class="valor"><span id="tensao">0,00</span><span class="unidade">V</span></td>
+                <td class="valor"><span id="tensao">0,000</span><span class="unidade">V</span></td>
               </tr>
             </tbody>
           </table>
@@ -490,9 +495,9 @@
 
     <!-- ABAS DE CONTROLE -->
     <div class="tabs-bar">
-      <button class="tab-btn ativa" data-tab="abaHistorico">Últimas Leituras</button>
-      <button class="tab-btn" data-tab="abaGraficos">Gráficos</button>
-      <button class="tab-btn" data-tab="abaCalibracao">Calibração</button>
+      <button class="tab-btn ativa" type="button" data-tab="abaHistorico">Últimas Leituras</button>
+      <button class="tab-btn" type="button" data-tab="abaGraficos">Gráficos</button>
+      <button class="tab-btn" type="button" data-tab="abaCalibracao">Calibração</button>
     </div>
 
     <!-- ABA: ÚLTIMAS LEITURAS -->
@@ -501,7 +506,7 @@
         <h2>Últimas Leituras Recebidas</h2>
       </div>
       <div class="lista-leituras" id="listaLeituras">
-        <div class="leitura-item">Aguardando primeira comunicação do módulo ESP32...</div>
+        <div class="leitura-item">Aguardando comunicação do módulo ESP32...</div>
       </div>
     </section>
 
@@ -512,7 +517,7 @@
       </div>
       <div class="grafico-placeholder">
         Área preparada para os gráficos de <strong>24 horas</strong>, <strong>7 dias</strong> e <strong>30 dias</strong>.<br>
-        Assim que começarmos a gravar o histórico em <code>/tanque/historico</code> na ESP32, o gráfico será plotado aqui.
+        Assim que começarmos a gravar o histórico em <code>/tanque/historico</code> na ESP32 (ex.: a cada 5–15 min), o gráfico será plotado aqui.
       </div>
     </section>
 
@@ -521,30 +526,36 @@
       <div class="card-header">
         <h2>Parâmetros do Tanque e Sensor</h2>
       </div>
-      <div class="config-grid">
-        <div class="campo">
-          <label for="diametro">Diâmetro (cm)</label>
-          <input type="number" id="diametro" value="200" min="1" step="any">
+      <form id="formConfig">
+        <div class="config-grid">
+          <div class="campo">
+            <label for="diametro">Diâmetro (cm)</label>
+            <input type="number" id="diametro" value="200" min="1" step="any" required>
+          </div>
+          <div class="campo">
+            <label for="alturaTotal">Altura Total h1 (cm)</label>
+            <input type="number" id="alturaTotal" value="300" min="1" step="any" required>
+          </div>
+          <div class="campo">
+            <label for="offsetSensor">Offset do Sensor (cm)</label>
+            <input type="number" id="offsetSensor" value="0" min="0" step="any" required>
+          </div>
+          <div class="campo">
+            <label for="tensaoMin">Tensão Mínima (V)</label>
+            <input type="number" id="tensaoMin" value="0.140" min="0" max="5" step="0.001" required>
+          </div>
+          <div class="campo">
+            <label for="tensaoMax">Tensão Máxima (V)</label>
+            <input type="number" id="tensaoMax" value="1.000" min="0" max="5" step="0.001" required>
+          </div>
         </div>
-        <div class="campo">
-          <label for="alturaTotal">Altura Total h1 (cm)</label>
-          <input type="number" id="alturaTotal" value="300" min="1" step="any">
+        <div class="config-acoes">
+          <button type="submit" class="btn btn-salvar" id="btnSalvarConfig">Salvar Calibração</button>
+          <span class="config-feedback" id="feedbackConfig"></span>
         </div>
-        <div class="campo">
-          <label for="offsetSensor">Offset do Sensor (cm)</label>
-          <input type="number" id="offsetSensor" value="0" min="0" step="any">
-        </div>
-        <div class="campo">
-          <label for="tensaoMin">Tensão Mínima (V)</label>
-          <input type="number" id="tensaoMin" value="0.14" min="0" max="5" step="0.01">
-        </div>
-        <div class="campo">
-          <label for="tensaoMax">Tensão Máxima (V)</label>
-          <input type="number" id="tensaoMax" value="1.00" min="0" max="5" step="0.01">
-        </div>
-      </div>
+      </form>
       <div class="config-aviso">
-        As alterações são salvas automaticamente na nuvem (<code>/tanque/config</code>) e sincronizadas com o display OLED da ESP32 no próximo ciclo de 20 segundos.
+        As alterações só são gravadas em <code>/tanque/config</code> ao clicar em <strong>Salvar Calibração</strong> e são sincronizadas com o display OLED da ESP32 no próximo ciclo de 20 segundos.
       </div>
     </section>
 
@@ -569,10 +580,16 @@
 
     const TIMEOUT_OFFLINE_MS = 60000;
     const MAX_LEITURAS_SESSAO = 15;
+
     let ultimaTensao = 0;
     let ultimaTemp = 0;
+    let ultimaFalhaSensor = false;
     let timerOffline = null;
+    let listenersAtivos = false;
     const historicoSessao = [];
+
+    const configRef = db.ref('tanque/config');
+    const leiturasRef = db.ref('tanque/leituras');
 
     function fmt(valor, casas = 1) {
       return Number(valor).toFixed(casas).replace('.', ',');
@@ -584,46 +601,97 @@
       conexao.style.backgroundColor = 'var(--crit)';
     }
 
-    function reiniciarTimerOffline() {
+    function marcarOnline() {
+      const conexao = document.getElementById('conexao');
+      conexao.innerText = 'ONLINE';
+      conexao.style.backgroundColor = 'var(--ok)';
+    }
+
+    function reiniciarTimerOffline(tempoRestanteMs = TIMEOUT_OFFLINE_MS) {
       if (timerOffline) clearTimeout(timerOffline);
-      timerOffline = setTimeout(marcarOffline, TIMEOUT_OFFLINE_MS);
+      if (tempoRestanteMs <= 0) {
+        marcarOffline();
+        return;
+      }
+      timerOffline = setTimeout(marcarOffline, tempoRestanteMs);
+    }
+
+    function removerListeners() {
+      if (timerOffline) {
+        clearTimeout(timerOffline);
+        timerOffline = null;
+      }
+      configRef.off();
+      leiturasRef.off();
+      listenersAtivos = false;
+    }
+
+    function lerParametrosDaTela() {
+      return {
+        diametro: parseFloat(document.getElementById('diametro').value),
+        alturaTotal: parseFloat(document.getElementById('alturaTotal').value),
+        offsetSensor: parseFloat(document.getElementById('offsetSensor').value),
+        tensaoMin: parseFloat(document.getElementById('tensaoMin').value),
+        tensaoMax: parseFloat(document.getElementById('tensaoMax').value)
+      };
+    }
+
+    function validarParametros(p) {
+      if (!Number.isFinite(p.diametro) || p.diametro <= 0) {
+        return 'O diâmetro deve ser maior que zero.';
+      }
+      if (!Number.isFinite(p.alturaTotal) || p.alturaTotal <= 0) {
+        return 'A altura total (h1) deve ser maior que zero.';
+      }
+      if (!Number.isFinite(p.offsetSensor) || p.offsetSensor < 0 || p.offsetSensor >= p.alturaTotal) {
+        return 'O offset deve ser maior ou igual a 0 e menor que a altura total (h1).';
+      }
+      if (!Number.isFinite(p.tensaoMin) || !Number.isFinite(p.tensaoMax) || p.tensaoMax <= p.tensaoMin) {
+        return 'A tensão máxima deve ser maior que a tensão mínima.';
+      }
+      return null;
     }
 
     function recalcularECarregarTela(tensaoAtual) {
-      const D = parseFloat(document.getElementById('diametro').value) || 0;
-      const h1 = parseFloat(document.getElementById('alturaTotal').value) || 0;
-      let offset = parseFloat(document.getElementById('offsetSensor').value) || 0;
-      const tensaoMin = parseFloat(document.getElementById('tensaoMin').value) || 0;
-      const tensaoMax = parseFloat(document.getElementById('tensaoMax').value) || 3.3;
+      const p = lerParametrosDaTela();
+      const erro = validarParametros(p);
+      const statusBox = document.getElementById('statusBox');
+      const liquido = document.getElementById('liquido');
 
-      if (offset < 0) offset = 0;
-      if (offset > h1) offset = h1;
+      document.getElementById('tensao').innerText = fmt(tensaoAtual, 3);
 
-      const faixaTensao = Math.max(0.01, tensaoMax - tensaoMin);
-      const porcentagemSensor = Math.min(100, Math.max(0, ((tensaoAtual - tensaoMin) / faixaTensao) * 100));
+      if (erro) {
+        statusBox.innerText = 'CONFIG INVÁLIDA';
+        statusBox.style.backgroundColor = 'var(--crit)';
+        return null;
+      }
 
-      const raio = D / 2;
-      const volumeTotalL = (Math.PI * raio * raio * h1) / 1000;
-      const alturaUtil = Math.max(0, h1 - offset);
-      const alturaReal = offset + (porcentagemSensor / 100) * alturaUtil;
+      const faixaTensao = p.tensaoMax - p.tensaoMin;
+      const porcentagemSensor = Math.min(100, Math.max(0, ((tensaoAtual - p.tensaoMin) / faixaTensao) * 100));
 
-      const porcentagemReal = h1 > 0 ? Math.min(100, (alturaReal / h1) * 100) : 0;
+      const raio = p.diametro / 2;
+      const volumeTotalL = (Math.PI * raio * raio * p.alturaTotal) / 1000;
+      const alturaUtil = p.alturaTotal - p.offsetSensor;
+      const alturaReal = p.offsetSensor + (porcentagemSensor / 100) * alturaUtil;
+
+      const porcentagemReal = Math.min(100, (alturaReal / p.alturaTotal) * 100);
       const litrosAtual = (porcentagemReal / 100) * volumeTotalL;
       const ullageL = Math.max(0, volumeTotalL - litrosAtual);
 
-      document.getElementById('capTotal').innerText = fmt(volumeTotalL, 1);
-      document.getElementById('porcentagemReal').innerText = fmt(porcentagemReal, 1);
-      document.getElementById('litros').innerText = fmt(litrosAtual, 1);
-      document.getElementById('litrosTopo').innerText = fmt(litrosAtual, 1);
-      document.getElementById('ullage').innerText = fmt(ullageL, 1);
-      document.getElementById('altura').innerText = fmt(alturaReal, 1);
-      document.getElementById('tensao').innerText = fmt(tensaoAtual, 2);
+      document.getElementById('capTotal').innerText = fmt(volumeTotalL, 2);
+      document.getElementById('porcentagemReal').innerText = fmt(porcentagemReal, 2);
+      document.getElementById('litros').innerText = fmt(litrosAtual, 2);
+      document.getElementById('litrosTopo').innerText = fmt(litrosAtual, 2);
+      document.getElementById('ullage').innerText = fmt(ullageL, 2);
+      document.getElementById('altura').innerText = fmt(alturaReal, 2);
 
-      const liquido = document.getElementById('liquido');
-      const statusBox = document.getElementById('statusBox');
       liquido.style.height = porcentagemReal + '%';
 
-      if (porcentagemReal < 20) {
+      if (ultimaFalhaSensor || tensaoAtual < 0.05) {
+        liquido.style.backgroundColor = 'var(--crit)';
+        statusBox.innerText = 'FALHA SENSOR (<0,05V)';
+        statusBox.style.backgroundColor = 'var(--crit)';
+      } else if (porcentagemReal < 20) {
         liquido.style.backgroundColor = 'var(--crit)';
         statusBox.innerText = 'NÍVEL CRÍTICO';
         statusBox.style.backgroundColor = 'var(--crit)';
@@ -640,16 +708,14 @@
       return { porcentagemReal, litrosAtual, alturaReal };
     }
 
-    function registrarLeituraNaLista(calc) {
-      const agora = new Date();
-      const dataHora = agora.toLocaleString('pt-BR');
-      document.getElementById('ultimaComunicacao').innerText = dataHora;
-
+    // Construção segura com textContent (sem innerHTML)
+    function registrarLeituraNaLista(calc, dataHora) {
+      if (!calc) return;
       historicoSessao.unshift({
         dataHora,
-        pct: fmt(calc.porcentagemReal, 1),
-        litros: fmt(calc.litrosAtual, 1),
-        altura: fmt(calc.alturaReal, 1),
+        pct: fmt(calc.porcentagemReal, 2),
+        litros: fmt(calc.litrosAtual, 2),
+        altura: fmt(calc.alturaReal, 2),
         temp: fmt(ultimaTemp, 1)
       });
 
@@ -658,12 +724,22 @@
       }
 
       const container = document.getElementById('listaLeituras');
-      container.innerHTML = historicoSessao.map(item => `
-        <div class="leitura-item">
-          <span>${item.dataHora}</span>
-          <span>${item.litros} L (${item.pct}%) • ${item.altura} cm • ${item.temp} °C</span>
-        </div>
-      `).join('');
+      container.replaceChildren();
+
+      historicoSessao.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'leitura-item';
+
+        const colData = document.createElement('span');
+        colData.textContent = item.dataHora;
+
+        const colDados = document.createElement('span');
+        colDados.textContent = `${item.litros} L (${item.pct}%) • ${item.altura} cm • ${item.temp} °C`;
+
+        row.appendChild(colData);
+        row.appendChild(colDados);
+        container.appendChild(row);
+      });
     }
 
     // Troca de abas
@@ -679,20 +755,25 @@
       });
     });
 
-    // Login
-    document.getElementById('btnEntrar').addEventListener('click', () => {
+    // Login (com suporte à tecla Enter)
+    document.getElementById('formLogin').addEventListener('submit', e => {
+      e.preventDefault();
       const email = document.getElementById('emailLogin').value.trim();
       const senha = document.getElementById('senhaLogin').value;
       const erroEl = document.getElementById('erroLogin');
+      const btn = document.getElementById('btnEntrar');
+
       erroEl.innerText = '';
+      btn.disabled = true;
 
       auth.signInWithEmailAndPassword(email, senha)
-        .catch(() => { erroEl.innerText = 'E-mail ou senha inválidos.'; });
+        .catch(() => { erroEl.innerText = 'E-mail ou senha inválidos.'; })
+        .finally(() => { btn.disabled = false; });
     });
 
-    // Logout
+    // Logout limpo
     document.getElementById('btnSair').addEventListener('click', () => {
-      if (timerOffline) clearTimeout(timerOffline);
+      removerListeners();
       auth.signOut();
     });
 
@@ -701,30 +782,43 @@
       document.getElementById('telaDashboard').classList.toggle('oculto', !user);
       if (user) {
         iniciarLeiturasEmTempoReal();
-      } else if (timerOffline) {
-        clearTimeout(timerOffline);
+      } else {
+        removerListeners();
       }
     });
 
-    function salvarConfig() {
-      db.ref('tanque/config').set({
-        diametro: parseFloat(document.getElementById('diametro').value) || 0,
-        alturaTotal: parseFloat(document.getElementById('alturaTotal').value) || 0,
-        offsetSensor: parseFloat(document.getElementById('offsetSensor').value) || 0,
-        tensaoMin: parseFloat(document.getElementById('tensaoMin').value) || 0,
-        tensaoMax: parseFloat(document.getElementById('tensaoMax').value) || 3.3
-      });
-    }
+    // Salvar calibração apenas no submit (sem race condition)
+    document.getElementById('formConfig').addEventListener('submit', e => {
+      e.preventDefault();
+      const feedback = document.getElementById('feedbackConfig');
+      const p = lerParametrosDaTela();
+      const erro = validarParametros(p);
 
-    ['diametro', 'alturaTotal', 'offsetSensor', 'tensaoMin', 'tensaoMax'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        recalcularECarregarTela(ultimaTensao);
-        if (auth.currentUser) salvarConfig();
-      });
+      if (erro) {
+        feedback.textContent = erro;
+        feedback.className = 'config-feedback erro';
+        return;
+      }
+
+      if (!auth.currentUser) return;
+
+      configRef.set(p)
+        .then(() => {
+          feedback.textContent = 'Calibração salva na nuvem com sucesso.';
+          feedback.className = 'config-feedback ok';
+          recalcularECarregarTela(ultimaTensao);
+        })
+        .catch(() => {
+          feedback.textContent = 'Erro ao salvar calibração no Firebase.';
+          feedback.className = 'config-feedback erro';
+        });
     });
 
     function iniciarLeiturasEmTempoReal() {
-      db.ref('tanque/config').on('value', snapshot => {
+      if (listenersAtivos) return;
+      listenersAtivos = true;
+
+      configRef.on('value', snapshot => {
         const cfg = snapshot.val();
         if (cfg) {
           if (cfg.diametro !== undefined) document.getElementById('diametro').value = cfg.diametro;
@@ -736,9 +830,7 @@
         }
       });
 
-      reiniciarTimerOffline();
-
-      db.ref('tanque/leituras').on('value', snapshot => {
+      leiturasRef.on('value', snapshot => {
         const data = snapshot.val();
         const conexao = document.getElementById('conexao');
 
@@ -748,16 +840,31 @@
           return;
         }
 
-        conexao.innerText = 'ONLINE';
-        conexao.style.backgroundColor = 'var(--ok)';
-        reiniciarTimerOffline();
+        // Compara timestamp real do servidor do Firebase com o relógio atual
+        const tsServidor = typeof data.timestamp === 'number' ? data.timestamp : 0;
+        const idadeMs = tsServidor > 1000000000000 ? (Date.now() - tsServidor) : Infinity;
+        const dataHoraTexto = tsServidor > 1000000000000
+          ? new Date(tsServidor).toLocaleString('pt-BR')
+          : 'Timestamp inválido';
 
-        ultimaTensao = data.tensao || 0;
-        ultimaTemp = data.temperatura || 0;
+        document.getElementById('ultimaComunicacao').innerText = dataHoraTexto;
+
+        if (idadeMs <= TIMEOUT_OFFLINE_MS) {
+          marcarOnline();
+          reiniciarTimerOffline(TIMEOUT_OFFLINE_MS - idadeMs);
+        } else {
+          marcarOffline();
+          if (timerOffline) clearTimeout(timerOffline);
+        }
+
+        ultimaTensao = Number(data.tensao) || 0;
+        ultimaTemp = Number(data.temperatura) || 0;
+        ultimaFalhaSensor = Boolean(data.falhaSensor);
+
         document.getElementById('temperatura').innerText = fmt(ultimaTemp, 1);
 
         const calc = recalcularECarregarTela(ultimaTensao);
-        registrarLeituraNaLista(calc);
+        registrarLeituraNaLista(calc, dataHoraTexto);
       }, marcarOffline);
     }
   </script>
