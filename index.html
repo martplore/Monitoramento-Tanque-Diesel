@@ -34,6 +34,7 @@
 
     .oculto { display: none !important; }
 
+    /* LOGIN */
     .login-wrap {
       min-height: calc(100vh - 32px);
       display: flex;
@@ -61,6 +62,7 @@
       color: var(--text-muted);
       text-align: center;
     }
+
     .campo { margin-bottom: 14px; }
     .campo label {
       display: block;
@@ -80,6 +82,12 @@
       color: var(--text);
       background: #fafbfc;
     }
+    .campo input:focus, .campo select:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
     .btn {
       width: 100%;
       padding: 11px 14px;
@@ -90,8 +98,11 @@
       color: #fff;
       background-color: var(--accent);
       cursor: pointer;
+      transition: background-color 0.2s ease;
     }
     .btn:hover { background-color: var(--accent-hover); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .erro-login {
       color: var(--crit);
       font-size: 12px;
@@ -100,6 +111,7 @@
       min-height: 16px;
     }
 
+    /* DASHBOARD */
     .app-container { max-width: 1280px; margin: 0 auto; }
 
     .topbar {
@@ -114,15 +126,16 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .topbar h1 { margin: 0; font-size: 18px; }
+    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: 0.4px; }
     .topbar-meta { font-size: 12px; color: #b0c4d8; margin-top: 3px; }
     .btn-sair {
       width: auto;
       padding: 6px 14px;
       font-size: 12px;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
     }
+    .btn-sair:hover { background: rgba(255, 255, 255, 0.24); }
 
     .tanques-grid {
       display: grid;
@@ -154,7 +167,9 @@
       font-size: 15px;
       color: var(--header-bg);
       text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
+
     .badges { display: flex; gap: 6px; align-items: center; }
     .badge-conexao, .status-pill {
       padding: 4px 10px;
@@ -164,6 +179,7 @@
       color: #fff;
       background: var(--offline);
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .grid-tanque {
@@ -174,14 +190,15 @@
     }
     .tanque-col { display: flex; flex-direction: column; align-items: center; }
     .litros-destaque {
-      font-family: "SFMono-Regular", Consolas, monospace;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 22px;
       font-weight: 700;
       color: var(--header-bg);
     }
     .pct-secundario {
-      font-family: "SFMono-Regular", Consolas, monospace;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 13px;
+      font-weight: 600;
       color: var(--text-muted);
       margin: 4px 0 8px 0;
     }
@@ -193,6 +210,20 @@
       border-radius: 16px / 8px;
       background: #e5e9ee;
       overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.08);
+    }
+    .tanque-regua {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to top,
+        transparent,
+        transparent 19%,
+        rgba(30, 41, 59, 0.16) 19%,
+        rgba(30, 41, 59, 0.16) 20%
+      );
     }
     .liquido {
       position: absolute;
@@ -202,6 +233,7 @@
       height: 0%;
       background: var(--ok);
       transition: height 0.5s ease, background-color 0.4s ease;
+      z-index: 1;
     }
     .tanque-base {
       width: 130px;
@@ -214,24 +246,36 @@
     .tabela-vr {
       width: 100%;
       border-collapse: collapse;
-      font-family: "SFMono-Regular", Consolas, monospace;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
       font-size: 13px;
     }
     .tabela-vr tr:nth-child(even) { background-color: var(--row-alt); }
     .tabela-vr td { padding: 8px 10px; border-bottom: 1px solid #e6ebf0; }
+    .tabela-vr tr:last-child td { border-bottom: none; }
     .tabela-vr .rotulo {
       color: var(--text-muted);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       font-weight: 600;
     }
-    .tabela-vr .valor { text-align: right; font-weight: 700; color: var(--header-bg); }
+    .tabela-vr .valor {
+      text-align: right;
+      font-weight: 700;
+      color: var(--header-bg);
+      white-space: nowrap;
+    }
 
     .config-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 14px;
     }
-    .config-acoes { margin-top: 14px; display: flex; align-items: center; gap: 12px; }
+    .config-acoes {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
     .btn-salvar { width: auto; padding: 10px 20px; }
     .config-feedback { font-size: 12px; font-weight: 600; }
     .config-feedback.ok { color: var(--ok); }
@@ -245,6 +289,7 @@
 </head>
 <body>
 
+  <!-- TELA DE LOGIN -->
   <div class="login-wrap" id="telaLogin">
     <form class="login-card" id="formLogin">
       <h1>Monitoramento de Tanques</h1>
@@ -262,11 +307,12 @@
     </form>
   </div>
 
+  <!-- DASHBOARD PRINCIPAL -->
   <div class="app-container oculto" id="telaDashboard">
     <header class="topbar">
       <div>
         <h1>TELEMETRIA DE TANQUES — DIESEL 1 &amp; DIESEL 2</h1>
-        <div class="topbar-meta">Monitoramento em tempo real via Firebase</div>
+        <div class="topbar-meta">Monitoramento em tempo real via Firebase Realtime Database</div>
       </div>
       <button class="btn btn-sair" id="btnSair" type="button">Sair</button>
     </header>
@@ -277,7 +323,7 @@
         <div class="card-header">
           <h2>TQ 01 — DIESEL 1</h2>
           <div class="badges">
-            <span class="status-pill" id="status_1">LENDO</span>
+            <span class="status-pill" id="status_1">AGUARDANDO</span>
             <span class="badge-conexao" id="conexao_1">OFFLINE</span>
           </div>
         </div>
@@ -285,17 +331,22 @@
           <div class="tanque-col">
             <div class="litros-destaque"><span id="litrosTopo_1">0,0</span> L</div>
             <div class="pct-secundario"><span id="pct_1">0,0</span>%</div>
-            <div class="tanque-vertical"><div class="liquido" id="liquido_1"></div></div>
+            <div class="tanque-vertical">
+              <div class="tanque-regua"></div>
+              <div class="liquido" id="liquido_1"></div>
+            </div>
             <div class="tanque-base"></div>
           </div>
           <table class="tabela-vr">
-            <tr><td class="rotulo">Volume Atual</td><td class="valor"><span id="litros_1">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Capacidade</td><td class="valor"><span id="capTotal_1">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Ullage</td><td class="valor"><span id="ullage_1">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Altura</td><td class="valor"><span id="altura_1">0,0</span> cm</td></tr>
-            <tr><td class="rotulo">Temperatura</td><td class="valor"><span id="temp_1">--</span> °C</td></tr>
-            <tr><td class="rotulo">Tensão</td><td class="valor"><span id="tensao_1">0,000</span> V</td></tr>
-            <tr><td class="rotulo">Última leitura</td><td class="valor" style="font-size:11px"><span id="data_1">--</span></td></tr>
+            <tbody>
+              <tr><td class="rotulo">Volume Atual</td><td class="valor"><span id="litros_1">0,0</span> L</td></tr>
+              <tr><td class="rotulo">Capacidade Total</td><td class="valor"><span id="capTotal_1">0,0</span> L</td></tr>
+              <tr><td class="rotulo">A Completar (Ullage)</td><td class="valor"><span id="ullage_1">0,0</span> L</td></tr>
+              <tr><td class="rotulo">Altura do Líquido</td><td class="valor"><span id="altura_1">0,0</span> cm</td></tr>
+              <tr><td class="rotulo">Temperatura</td><td class="valor"><span id="temp_1">--</span> °C</td></tr>
+              <tr><td class="rotulo">Tensão do Sensor</td><td class="valor"><span id="tensao_1">0,000</span> V</td></tr>
+              <tr><td class="rotulo">Última Leitura</td><td class="valor" style="font-size:11px"><span id="data_1">--</span></td></tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -305,7 +356,7 @@
         <div class="card-header">
           <h2>TQ 02 — DIESEL 2</h2>
           <div class="badges">
-            <span class="status-pill" id="status_2">LENDO</span>
+            <span class="status-pill" id="status_2">AGUARDANDO</span>
             <span class="badge-conexao" id="conexao_2">OFFLINE</span>
           </div>
         </div>
@@ -313,17 +364,22 @@
           <div class="tanque-col">
             <div class="litros-destaque"><span id="litrosTopo_2">0,0</span> L</div>
             <div class="pct-secundario"><span id="pct_2">0,0</span>%</div>
-            <div class="tanque-vertical"><div class="liquido" id="liquido_2"></div></div>
+            <div class="tanque-vertical">
+              <div class="tanque-regua"></div>
+              <div class="liquido" id="liquido_2"></div>
+            </div>
             <div class="tanque-base"></div>
           </div>
           <table class="tabela-vr">
-            <tr><td class="rotulo">Volume Atual</td><td class="valor"><span id="litros_2">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Capacidade</td><td class="valor"><span id="capTotal_2">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Ullage</td><td class="valor"><span id="ullage_2">0,0</span> L</td></tr>
-            <tr><td class="rotulo">Altura</td><td class="valor"><span id="altura_2">0,0</span> cm</td></tr>
-            <tr><td class="rotulo">Temperatura</td><td class="valor"><span id="temp_2">--</span> °C</td></tr>
-            <tr><td class="rotulo">Tensão</td><td class="valor"><span id="tensao_2">0,000</span> V</td></tr>
-            <tr><td class="rotulo">Última leitura</td><td class="valor" style="font-size:11px"><span id="data_2">--</span></td></tr>
+            <tbody>
+              <tr><td class="rotulo">Volume Atual</td><td class="valor"><span id="litros_2">0,0</span> L</td></tr>
+              <tr><td class="rotulo">Capacidade Total</td><td class="valor"><span id="capTotal_2">0,0</span> L</td></tr>
+              <tr><td class="rotulo">A Completar (Ullage)</td><td class="valor"><span id="ullage_2">0,0</span> L</td></tr>
+              <tr><td class="rotulo">Altura do Líquido</td><td class="valor"><span id="altura_2">0,0</span> cm</td></tr>
+              <tr><td class="rotulo">Temperatura</td><td class="valor"><span id="temp_2">--</span> °C</td></tr>
+              <tr><td class="rotulo">Tensão do Sensor</td><td class="valor"><span id="tensao_2">0,000</span> V</td></tr>
+              <tr><td class="rotulo">Última Leitura</td><td class="valor" style="font-size:11px"><span id="data_2">--</span></td></tr>
+            </tbody>
           </table>
         </div>
       </section>
@@ -343,171 +399,351 @@
               <option value="2">TQ 02 — DIESEL 2</option>
             </select>
           </div>
-          <div class="campo"><label for="diametro">Diâmetro (cm)</label><input type="number" id="diametro" step="any" required></div>
-          <div class="campo"><label for="alturaTotal">Altura Total (cm)</label><input type="number" id="alturaTotal" step="any" required></div>
-          <div class="campo"><label for="offsetSensor">Offset (cm)</label><input type="number" id="offsetSensor" step="any" required></div>
-          <div class="campo"><label for="tensaoMin">Tensão Mín (V)</label><input type="number" id="tensaoMin" step="0.001" required></div>
-          <div class="campo"><label for="tensaoMax">Tensão Máx (V)</label><input type="number" id="tensaoMax" step="0.001" required></div>
+          <div class="campo">
+            <label for="diametro">Diâmetro (cm)</label>
+            <input type="text" inputmode="decimal" id="diametro" required>
+          </div>
+          <div class="campo">
+            <label for="alturaTotal">Altura Total (cm)</label>
+            <input type="text" inputmode="decimal" id="alturaTotal" required>
+          </div>
+          <div class="campo">
+            <label for="offsetSensor">Offset (cm)</label>
+            <input type="text" inputmode="decimal" id="offsetSensor" required>
+          </div>
+          <div class="campo">
+            <label for="tensaoMin">Tensão Mín (V)</label>
+            <input type="text" inputmode="decimal" id="tensaoMin" required>
+          </div>
+          <div class="campo">
+            <label for="tensaoMax">Tensão Máx (V)</label>
+            <input type="text" inputmode="decimal" id="tensaoMax" required>
+          </div>
         </div>
         <div class="config-acoes">
-          <button type="submit" class="btn btn-salvar">Salvar Calibração</button>
+          <button type="submit" class="btn btn-salvar" id="btnSalvarConfig">Salvar Calibração</button>
           <span class="config-feedback" id="feedbackConfig"></span>
         </div>
       </form>
     </section>
   </div>
 
+  <!-- Firebase SDK (compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
 
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCd5ngxDm0ZNMwW-k74xD1u-NqUmyod-Nk",
-      authDomain: "tanque-diesel-iot.firebaseapp.com",
-      databaseURL: "https://tanque-diesel-iot-default-rtdb.firebaseio.com",
-      projectId: "tanque-diesel-iot"
-    };
+    (function () {
+      'use strict';
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.database();
+      const firebaseConfig = {
+        apiKey: "AIzaSyCd5ngxDm0ZNMwW-k74xD1u-NqUmyod-Nk",
+        authDomain: "tanque-diesel-iot.firebaseapp.com",
+        databaseURL: "https://tanque-diesel-iot-default-rtdb.firebaseio.com",
+        projectId: "tanque-diesel-iot"
+      };
 
-    const TIMEOUT_OFFLINE_MS = 60000;
-    const estado = {
-      1: { cfg: { diametro: 200, alturaTotal: 300, offsetSensor: 0, tensaoMin: 0.14, tensaoMax: 1.0 }, tensao: 0, falha: false, timer: null },
-      2: { cfg: { diametro: 200, alturaTotal: 300, offsetSensor: 0, tensaoMin: 0.14, tensaoMax: 1.0 }, tensao: 0, falha: false, timer: null }
-    };
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.database();
 
-    function fmt(v, c = 1) { return Number(v).toFixed(c).replace('.', ','); }
+      const TIMEOUT_OFFLINE_MS = 60000;
+      const IDS_TANQUES = [1, 2];
 
-    function preencherFormCalibracao(id) {
-      const c = estado[id].cfg;
-      document.getElementById('diametro').value = c.diametro;
-      document.getElementById('alturaTotal').value = c.alturaTotal;
-      document.getElementById('offsetSensor').value = c.offsetSensor;
-      document.getElementById('tensaoMin').value = c.tensaoMin;
-      document.getElementById('tensaoMax').value = c.tensaoMax;
-    }
+      const estado = {
+        1: criarEstadoInicial(),
+        2: criarEstadoInicial()
+      };
 
-    function atualizarTanque(id) {
-      const e = estado[id];
-      const p = e.cfg;
-      const faixa = p.tensaoMax - p.tensaoMin;
-      const pctSensor = faixa > 0 ? Math.min(100, Math.max(0, ((e.tensao - p.tensaoMin) / faixa) * 100)) : 0;
-      const raio = p.diametro / 2;
-      const volTotal = (Math.PI * raio * raio * p.alturaTotal) / 1000;
-      const altReal = p.offsetSensor + (pctSensor / 100) * (p.alturaTotal - p.offsetSensor);
-      const pctReal = p.alturaTotal > 0 ? Math.min(100, (altReal / p.alturaTotal) * 100) : 0;
-      const litros = (pctReal / 100) * volTotal;
-      const ullage = Math.max(0, volTotal - litros);
+      let listenersAtivos = false;
 
-      document.getElementById(`litrosTopo_${id}`).innerText = fmt(litros, 1);
-      document.getElementById(`litros_${id}`).innerText = fmt(litros, 1);
-      document.getElementById(`capTotal_${id}`).innerText = fmt(volTotal, 1);
-      document.getElementById(`ullage_${id}`).innerText = fmt(ullage, 1);
-      document.getElementById(`altura_${id}`).innerText = fmt(altReal, 1);
-      document.getElementById(`pct_${id}`).innerText = fmt(pctReal, 1);
-      document.getElementById(`tensao_${id}`).innerText = fmt(e.tensao, 3);
-
-      const liq = document.getElementById(`liquido_${id}`);
-      const st = document.getElementById(`status_${id}`);
-      liq.style.height = pctReal + '%';
-
-      if (e.falha || e.tensao < 0.05) {
-        liq.style.backgroundColor = 'var(--crit)';
-        st.innerText = 'FALHA SENSOR';
-        st.style.backgroundColor = 'var(--crit)';
-      } else if (pctReal < 20) {
-        liq.style.backgroundColor = 'var(--crit)';
-        st.innerText = 'CRÍTICO';
-        st.style.backgroundColor = 'var(--crit)';
-      } else if (pctReal <= 50) {
-        liq.style.backgroundColor = 'var(--warn)';
-        st.innerText = 'ATENÇÃO';
-        st.style.backgroundColor = 'var(--warn)';
-      } else {
-        liq.style.backgroundColor = 'var(--ok)';
-        st.innerText = 'NORMAL';
-        st.style.backgroundColor = 'var(--ok)';
+      function criarEstadoInicial() {
+        return {
+          cfg: {
+            diametro: 200,
+            alturaTotal: 300,
+            offsetSensor: 0,
+            tensaoMin: 0.14,
+            tensaoMax: 1.00
+          },
+          tensao: 0,
+          temperatura: null,
+          falha: false,
+          recebeuLeitura: false,
+          timer: null,
+          refConfig: null,
+          refLeituras: null
+        };
       }
-    }
 
-    function iniciarListenerTanque(id) {
-      db.ref(`tanques/t${id}/config`).on('value', snap => {
-        const cfg = snap.val();
-        if (cfg) {
-          estado[id].cfg = Object.assign(estado[id].cfg, cfg);
-          if (Number(document.getElementById('selTanque').value) === id) {
-            preencherFormCalibracao(id);
+      function fmt(valor, casas) {
+        const n = Number(valor);
+        if (!Number.isFinite(n)) return '0' + (casas > 0 ? ',' + '0'.repeat(casas) : '');
+        return n.toFixed(casas).replace('.', ',');
+      }
+
+      // Aceita tanto "0.14" quanto "0,14"
+      function parseNumero(valor) {
+        if (typeof valor === 'number') return valor;
+        const limpo = String(valor || '').trim().replace(',', '.');
+        return Number(limpo);
+      }
+
+      function validarConfig(p) {
+        if (!Number.isFinite(p.diametro) || p.diametro <= 0) {
+          return 'Diâmetro deve ser maior que zero.';
+        }
+        if (!Number.isFinite(p.alturaTotal) || p.alturaTotal <= 0) {
+          return 'Altura total deve ser maior que zero.';
+        }
+        if (!Number.isFinite(p.offsetSensor) || p.offsetSensor < 0 || p.offsetSensor >= p.alturaTotal) {
+          return 'Offset deve ser >= 0 e menor que a altura total.';
+        }
+        if (!Number.isFinite(p.tensaoMin) || !Number.isFinite(p.tensaoMax) || p.tensaoMax <= p.tensaoMin) {
+          return 'Tensão máxima deve ser maior que a tensão mínima.';
+        }
+        return null;
+      }
+
+      function setBadge(el, texto, corVar) {
+        el.textContent = texto;
+        el.style.backgroundColor = `var(${corVar})`;
+      }
+
+      function preencherFormCalibracao(id) {
+        const c = estado[id].cfg;
+        document.getElementById('diametro').value = String(c.diametro);
+        document.getElementById('alturaTotal').value = String(c.alturaTotal);
+        document.getElementById('offsetSensor').value = String(c.offsetSensor);
+        document.getElementById('tensaoMin').value = String(c.tensaoMin);
+        document.getElementById('tensaoMax').value = String(c.tensaoMax);
+      }
+
+      function atualizarTanque(id) {
+        const e = estado[id];
+        const p = e.cfg;
+        const erro = validarConfig(p);
+        const st = document.getElementById(`status_${id}`);
+        const liq = document.getElementById(`liquido_${id}`);
+
+        document.getElementById(`tensao_${id}`).textContent = fmt(e.tensao, 3);
+        document.getElementById(`temp_${id}`).textContent = e.temperatura !== null ? fmt(e.temperatura, 1) : '--';
+
+        if (erro) {
+          setBadge(st, 'CONFIG INVÁLIDA', '--crit');
+          return;
+        }
+
+        const faixa = p.tensaoMax - p.tensaoMin;
+        const pctSensor = Math.min(100, Math.max(0, ((e.tensao - p.tensaoMin) / faixa) * 100));
+        const raio = p.diametro / 2;
+        const volTotal = (Math.PI * raio * raio * p.alturaTotal) / 1000;
+        const altReal = p.offsetSensor + (pctSensor / 100) * (p.alturaTotal - p.offsetSensor);
+        const pctReal = Math.min(100, Math.max(0, (altReal / p.alturaTotal) * 100));
+        const litros = (pctReal / 100) * volTotal;
+        const ullage = Math.max(0, volTotal - litros);
+
+        document.getElementById(`litrosTopo_${id}`).textContent = fmt(litros, 1);
+        document.getElementById(`litros_${id}`).textContent = fmt(litros, 1);
+        document.getElementById(`capTotal_${id}`).textContent = fmt(volTotal, 1);
+        document.getElementById(`ullage_${id}`).textContent = fmt(ullage, 1);
+        document.getElementById(`altura_${id}`).textContent = fmt(altReal, 1);
+        document.getElementById(`pct_${id}`).textContent = fmt(pctReal, 1);
+
+        liq.style.height = pctReal + '%';
+
+        if (!e.recebeuLeitura) {
+          liq.style.backgroundColor = 'var(--offline)';
+          setBadge(st, 'AGUARDANDO', '--offline');
+        } else if (e.falha || e.tensao < 0.05) {
+          liq.style.backgroundColor = 'var(--crit)';
+          setBadge(st, 'FALHA SENSOR', '--crit');
+        } else if (pctReal < 20) {
+          liq.style.backgroundColor = 'var(--crit)';
+          setBadge(st, 'CRÍTICO', '--crit');
+        } else if (pctReal <= 50) {
+          liq.style.backgroundColor = 'var(--warn)';
+          setBadge(st, 'ATENÇÃO', '--warn');
+        } else {
+          liq.style.backgroundColor = 'var(--ok)';
+          setBadge(st, 'NORMAL', '--ok');
+        }
+      }
+
+      function removerListeners() {
+        IDS_TANQUES.forEach(id => {
+          const e = estado[id];
+          if (e.timer) {
+            clearTimeout(e.timer);
+            e.timer = null;
+          }
+          if (e.refConfig) {
+            e.refConfig.off();
+            e.refConfig = null;
+          }
+          if (e.refLeituras) {
+            e.refLeituras.off();
+            e.refLeituras = null;
+          }
+        });
+        listenersAtivos = false;
+      }
+
+      function iniciarListenerTanque(id) {
+        const e = estado[id];
+        e.refConfig = db.ref(`tanques/t${id}/config`);
+        e.refLeituras = db.ref(`tanques/t${id}/leituras`);
+
+        e.refConfig.on('value', snap => {
+          const cfg = snap.val();
+          if (cfg && typeof cfg === 'object') {
+            e.cfg = {
+              diametro: parseNumero(cfg.diametro),
+              alturaTotal: parseNumero(cfg.alturaTotal),
+              offsetSensor: parseNumero(cfg.offsetSensor),
+              tensaoMin: parseNumero(cfg.tensaoMin),
+              tensaoMax: parseNumero(cfg.tensaoMax)
+            };
+            if (Number(document.getElementById('selTanque').value) === id) {
+              preencherFormCalibracao(id);
+            }
           }
           atualizarTanque(id);
-        }
-      });
+        }, err => {
+          console.error(`[TQ${id}] Erro ao ler config:`, err);
+          setBadge(document.getElementById(`status_${id}`), 'ERRO CONFIG', '--crit');
+        });
 
-      db.ref(`tanques/t${id}/leituras`).on('value', snap => {
-        const data = snap.val();
-        const cx = document.getElementById(`conexao_${id}`);
-        if (!data) { cx.innerText = 'SEM DADOS'; cx.style.backgroundColor = 'var(--warn)'; return; }
+        e.refLeituras.on('value', snap => {
+          const data = snap.val();
+          const cx = document.getElementById(`conexao_${id}`);
 
-        const ts = typeof data.timestamp === 'number' ? data.timestamp : 0;
-        const idade = ts > 1000000000000 ? (Date.now() - ts) : Infinity;
-        document.getElementById(`data_${id}`).innerText = ts > 1000000000000 ? new Date(ts).toLocaleTimeString('pt-BR') : '--';
+          if (!data || typeof data !== 'object') {
+            e.recebeuLeitura = false;
+            setBadge(cx, 'SEM DADOS', '--warn');
+            atualizarTanque(id);
+            return;
+          }
 
-        if (estado[id].timer) clearTimeout(estado[id].timer);
-        if (idade <= TIMEOUT_OFFLINE_MS) {
-          cx.innerText = 'ONLINE'; cx.style.backgroundColor = 'var(--ok)';
-          estado[id].timer = setTimeout(() => { cx.innerText = 'OFFLINE'; cx.style.backgroundColor = 'var(--crit)'; }, TIMEOUT_OFFLINE_MS - idade);
-        } else {
-          cx.innerText = 'OFFLINE'; cx.style.backgroundColor = 'var(--crit)';
-        }
+          e.recebeuLeitura = true;
+          e.tensao = parseNumero(data.tensao);
+          if (!Number.isFinite(e.tensao)) e.tensao = 0;
+          e.temperatura = Number.isFinite(parseNumero(data.temperatura)) ? parseNumero(data.temperatura) : null;
+          e.falha = Boolean(data.falhaSensor);
 
-        estado[id].tensao = Number(data.tensao) || 0;
-        estado[id].falha = Boolean(data.falhaSensor);
-        document.getElementById(`temp_${id}`).innerText = fmt(Number(data.temperatura) || 0, 1);
-        atualizarTanque(id);
-      });
-    }
+          const ts = typeof data.timestamp === 'number' ? data.timestamp : 0;
+          const idade = ts > 1000000000000 ? (Date.now() - ts) : Infinity;
+          document.getElementById(`data_${id}`).textContent =
+            ts > 1000000000000 ? new Date(ts).toLocaleString('pt-BR') : '--';
 
-    document.getElementById('selTanque').addEventListener('change', e => {
-      preencherFormCalibracao(Number(e.target.value));
-    });
+          if (e.timer) clearTimeout(e.timer);
+          if (idade <= TIMEOUT_OFFLINE_MS) {
+            setBadge(cx, 'ONLINE', '--ok');
+            e.timer = setTimeout(() => {
+              setBadge(cx, 'OFFLINE', '--crit');
+            }, Math.max(0, TIMEOUT_OFFLINE_MS - idade));
+          } else {
+            setBadge(cx, 'OFFLINE', '--crit');
+          }
 
-    document.getElementById('formConfig').addEventListener('submit', e => {
-      e.preventDefault();
-      const id = Number(document.getElementById('selTanque').value);
-      const fb = document.getElementById('feedbackConfig');
-      const p = {
-        diametro: parseFloat(document.getElementById('diametro').value),
-        alturaTotal: parseFloat(document.getElementById('alturaTotal').value),
-        offsetSensor: parseFloat(document.getElementById('offsetSensor').value),
-        tensaoMin: parseFloat(document.getElementById('tensaoMin').value),
-        tensaoMax: parseFloat(document.getElementById('tensaoMax').value)
-      };
-      db.ref(`tanques/t${id}/config`).set(p)
-        .then(() => { fb.textContent = `Tanque ${id} salvo!`; fb.className = 'config-feedback ok'; })
-        .catch(() => { fb.textContent = 'Erro ao salvar.'; fb.className = 'config-feedback erro'; });
-    });
-
-    document.getElementById('formLogin').addEventListener('submit', e => {
-      e.preventDefault();
-      auth.signInWithEmailAndPassword(
-        document.getElementById('emailLogin').value.trim(),
-        document.getElementById('senhaLogin').value
-      ).catch(() => { document.getElementById('erroLogin').innerText = 'E-mail ou senha inválidos.'; });
-    });
-
-    document.getElementById('btnSair').addEventListener('click', () => auth.signOut());
-
-    auth.onAuthStateChanged(user => {
-      document.getElementById('telaLogin').classList.toggle('oculto', !!user);
-      document.getElementById('telaDashboard').classList.toggle('oculto', !user);
-      if (user) {
-        preencherFormCalibracao(1);
-        iniciarListenerTanque(1);
-        iniciarListenerTanque(2);
+          atualizarTanque(id);
+        }, err => {
+          console.error(`[TQ${id}] Erro ao ler leituras:`, err);
+          setBadge(document.getElementById(`conexao_${id}`), 'ERRO LEITURA', '--crit');
+        });
       }
-    });
+
+      function iniciarDashboard() {
+        if (listenersAtivos) return;
+        listenersAtivos = true;
+        preencherFormCalibracao(Number(document.getElementById('selTanque').value));
+        IDS_TANQUES.forEach(id => {
+          atualizarTanque(id);
+          iniciarListenerTanque(id);
+        });
+      }
+
+      document.getElementById('selTanque').addEventListener('change', e => {
+        preencherFormCalibracao(Number(e.target.value));
+        document.getElementById('feedbackConfig').textContent = '';
+      });
+
+      document.getElementById('formConfig').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = Number(document.getElementById('selTanque').value);
+        const fb = document.getElementById('feedbackConfig');
+        const btn = document.getElementById('btnSalvarConfig');
+
+        const p = {
+          diametro: parseNumero(document.getElementById('diametro').value),
+          alturaTotal: parseNumero(document.getElementById('alturaTotal').value),
+          offsetSensor: parseNumero(document.getElementById('offsetSensor').value),
+          tensaoMin: parseNumero(document.getElementById('tensaoMin').value),
+          tensaoMax: parseNumero(document.getElementById('tensaoMax').value)
+        };
+
+        const erro = validarConfig(p);
+        if (erro) {
+          fb.textContent = erro;
+          fb.className = 'config-feedback erro';
+          return;
+        }
+
+        if (!auth.currentUser) {
+          fb.textContent = 'Sessão expirada. Faça login novamente.';
+          fb.className = 'config-feedback erro';
+          return;
+        }
+
+        btn.disabled = true;
+        db.ref(`tanques/t${id}/config`).set(p)
+          .then(() => {
+            estado[id].cfg = p;
+            atualizarTanque(id);
+            fb.textContent = `Tanque ${id} salvo e atualizado!`;
+            fb.className = 'config-feedback ok';
+          })
+          .catch(err => {
+            console.error('Erro ao salvar config:', err);
+            fb.textContent = 'Erro ao salvar no Firebase: ' + (err.message || err.code);
+            fb.className = 'config-feedback erro';
+          })
+          .finally(() => {
+            btn.disabled = false;
+          });
+      });
+
+      document.getElementById('formLogin').addEventListener('submit', e => {
+        e.preventDefault();
+        const erroEl = document.getElementById('erroLogin');
+        const btn = document.getElementById('btnEntrar');
+        erroEl.textContent = '';
+        btn.disabled = true;
+
+        auth.signInWithEmailAndPassword(
+          document.getElementById('emailLogin').value.trim(),
+          document.getElementById('senhaLogin').value
+        )
+          .catch(() => { erroEl.textContent = 'E-mail ou senha inválidos.'; })
+          .finally(() => { btn.disabled = false; });
+      });
+
+      document.getElementById('btnSair').addEventListener('click', () => {
+        removerListeners();
+        auth.signOut();
+      });
+
+      auth.onAuthStateChanged(user => {
+        document.getElementById('telaLogin').classList.toggle('oculto', !!user);
+        document.getElementById('telaDashboard').classList.toggle('oculto', !user);
+        if (user) {
+          iniciarDashboard();
+        } else {
+          removerListeners();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
